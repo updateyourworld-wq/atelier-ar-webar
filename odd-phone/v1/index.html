@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101110">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>ODD PHONE / 01</title>
+<title>mPOD / 01</title>
 <style>
 :root{color-scheme:dark;--bg:#101110;--panel:#161816;--line:#393d36;--ink:#eeeee9;--muted:#9a9f94;--acid:#bdff32}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;-webkit-tap-highlight-color:transparent}
@@ -26,7 +26,7 @@ button:active,.file:active{background:#353b28}button.active,button.primary{backg
 </style>
 </head>
 <body><main>
-<header><div><small>GESTURAL SOUND LAB / V1.0</small><h1>ODD_PHONE<span style="color:var(--acid)">.</span></h1></div><div class="status" id="status">● STANDBY</div></header>
+<header><div><small>GESTURAL SOUND LAB / V1.0</small><h1>mPOD<span style="color:var(--acid)">.</span></h1></div><div class="status" id="status">● STANDBY</div></header>
 <button class="primary" id="start">01 / ENABLE AUDIO + MOTION</button>
 <p id="msg" role="status">Tap to unlock audio and allow motion access. No data leaves this device.</p>
 <div class="section"><div class="section-label">01 / SOUND ENGINE</div><div class="grid" id="modes">
@@ -50,7 +50,7 @@ button:active,.file:active{background:#353b28}button.active,button.primary{backg
 <div class="line" style="margin-top:8px"><span id="loopStatus" class="muted">EMPTY / 4 BARS</span><span id="beat" class="status">— — — —</span></div>
 <p class="note">REC records one four-bar gesture phrase, then loops it. PLAY replays it. No microphone recording.</p></div>
 <div class="section"><div class="section-label">06 / USER SAMPLE</div><label class="file">+ LOAD AUDIO<input id="sampleFile" type="file" accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff"></label> <span id="sampleName" class="muted">No sample loaded</span></div>
-<div class="footer"><small>ODD_PHONE / WEB AUDIO + IMU<br>LOCAL PROCESSING / NO TRACKING</small><small>V1.0 / EXPERIMENTAL</small></div>
+<div class="footer"><small>mPOD / WEB AUDIO + IMU<br>LOCAL PROCESSING / NO TRACKING</small><small>V1.0 / EXPERIMENTAL</small></div>
 </main><script>
 "use strict";
 const $=id=>document.getElementById(id), clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n)), finite=n=>typeof n==="number"&&Number.isFinite(n), num=n=>finite(n)?n:0;
