@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101110">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>mPOD / 01</title>
+<style>
+:root{color-scheme:dark;--bg:#101110;--panel:#161816;--line:#393d36;--ink:#eeeee9;--muted:#9a9f94;--acid:#bdff32}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;-webkit-tap-highlight-color:transparent}
+main{width:min(100%,520px);margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+header,.line,.transport,.readout,.footer{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:18px}
+h1{font-size:clamp(23px,6.4vw,36px);line-height:1;letter-spacing:-.08em;margin:4px 0 0;font-weight:800}small,.muted{color:var(--muted);font-size:10px;letter-spacing:.04em}
+.status{color:var(--acid);font-size:10px;text-align:right;max-width:45%;overflow-wrap:anywhere}
+button,select,.file{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:3px;min-height:44px;padding:8px;cursor:pointer;touch-action:manipulation}
+button:active,.file:active{background:#353b28}button.active,button.primary{background:var(--acid);color:#101110;border-color:var(--acid);font-weight:bold}button:disabled{opacity:.35}button.rec{background:#e76560;color:#110f0f;border-color:#e76560}
+#start{width:100%;margin-bottom:10px;font-size:15px;min-height:50px}#msg{min-height:28px;color:var(--muted);font-size:11px;margin:0 0 8px}
+.section{border-top:1px solid var(--line);padding:12px 0}.section-label{color:var(--muted);font-size:10px;letter-spacing:.14em;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.grid.gestures{grid-template-columns:repeat(3,1fr)}.grid button{font-size:11px;min-width:0}
+#pad{width:100%;height:clamp(210px,32vh,300px);display:block;touch-action:none;border:1px solid var(--line);background:#121611;border-radius:4px}
+.readout{font-size:10px;color:var(--muted);margin:7px 0 0;flex-wrap:wrap}.readout b{color:var(--acid);font-weight:500;font-variant-numeric:tabular-nums}
+.slider{display:grid;grid-template-columns:84px 1fr 36px;gap:10px;align-items:center;min-height:34px}.slider output{color:var(--acid);text-align:right}input[type=range]{width:100%;accent-color:var(--acid);min-height:32px;margin:0}
+.transport{display:grid;grid-template-columns:repeat(4,1fr)}.transport button{font-size:11px}.file{display:inline-flex;align-items:center;justify-content:center;text-align:center}.file input{position:absolute;width:1px;height:1px;opacity:0}
+#sampleName{overflow-wrap:anywhere}.footer{margin-top:12px;align-items:flex-start}.note{font-size:10px;color:var(--muted);margin:8px 0 0}
+</style>
+</head>
+<body><main>
+<header><div><small>GESTURAL SOUND LAB / V1.0</small><h1>mPOD<span style="color:var(--acid)">.</span></h1></div><div class="status" id="status">● STANDBY</div></header>
+<button class="primary" id="start">01 / ENABLE AUDIO + MOTION</button>
+<p id="msg" role="status">Tap to unlock audio and allow motion access. No data leaves this device.</p>
+<div class="section"><div class="section-label">01 / SOUND ENGINE</div><div class="grid" id="modes">
+<button data-mode="drum" class="active">DRUM</button><button data-mode="synth">SYNTH</button><button data-mode="ambient">AMBIENT</button><button data-mode="sample">SAMPLE</button>
+</div></div>
+<div class="section"><div class="line"><div class="section-label">02 / MOTION FIELD</div><button id="calibrate">ZERO / CAL</button></div>
+<canvas id="pad" aria-label="Touch XY sound pad"></canvas>
+<div class="readout"><span>GESTURE <b id="last">—</b></span><span>ACC <b id="acc">0.0</b></span><span>ROT <b id="rot">0</b></span><span>X/Y <b id="xy">.50/.50</b></span></div>
+<p class="note">Touch the field to play. Hold the phone securely; never strike or throw it.</p></div>
+<div class="section"><div class="section-label">03 / GESTURE FILTER</div><div class="grid gestures" id="gestures">
+<button data-gesture="auto" class="active">AUTO</button><button data-gesture="tap">TAP</button><button data-gesture="shake">SHAKE</button><button data-gesture="spin">SPIN</button><button data-gesture="tilt">TILT</button><button data-gesture="swing">SWING</button>
+</div><p class="note" id="hint">AUTO: short impulse = kick; repeated movement = hat; wrist turn = clap; sweep = tom.</p></div>
+<div class="section"><div class="section-label">04 / SIGNAL & FX</div>
+<label class="slider">SENSITIVITY<input id="sensitivity" type="range" min="0" max="100" value="65"><output id="sensitivityOut">65</output></label>
+<label class="slider">REVERB<input id="reverb" type="range" min="0" max="100" value="25"><output id="reverbOut">25</output></label>
+<label class="slider">DELAY<input id="delay" type="range" min="0" max="100" value="20"><output id="delayOut">20</output></label>
+<label class="slider">MASTER<input id="master" type="range" min="0" max="100" value="60"><output id="masterOut">60</output></label>
+</div>
+<div class="section"><div class="line"><div class="section-label">05 / EVENT LOOPER</div><label class="muted">BPM <select id="bpm"><option>80</option><option>100</option><option selected>120</option><option>140</option><option>160</option></select></label></div>
+<div class="transport"><button id="record">● REC</button><button id="play">▶ PLAY</button><button id="stop">■ STOP</button><button id="clear">CLEAR</button></div>
+<div class="line" style="margin-top:8px"><span id="loopStatus" class="muted">EMPTY / 4 BARS</span><span id="beat" class="status">— — — —</span></div>
+<p class="note">REC records one four-bar gesture phrase, then loops it. PLAY replays it. No microphone recording.</p></div>
+<div class="section"><div class="section-label">06 / USER SAMPLE</div><label class="file">+ LOAD AUDIO<input id="sampleFile" type="file" accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff"></label> <span id="sampleName" class="muted">No sample loaded</span></div>
+<div class="footer"><small>mPOD / WEB AUDIO + IMU<br>LOCAL PROCESSING / NO TRACKING</small><small>V1.0 / EXPERIMENTAL</small></div>
+</main><script>
+"use strict";
+const $=id=>document.getElementById(id), clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n)), finite=n=>typeof n==="number"&&Number.isFinite(n), num=n=>finite(n)?n:0;
+const state={mode:"drum",filter:"auto",x:.5,y:.5,acc:0,rot:0,last:"—",hitAt:-1000,lastSensor:0,cal:null,ori:null,touch:false,sensorWanted:false,enabled:false};
+let ctx, dry, master, comp, delay, delayWet, reverbWet, noise, sample, wakeLock, sensorInstalled=false;
+let liveVoice, loopVoice;const activeSources=new Set();let timer=null, transport=null, phrase=[], duration=8, loopIndex=0, loopCycle=0;
+function msg(t){$("msg").textContent=t;}
+function setStatus(t){$("status").textContent="● "+t;}
+function param(id){return Number($(id).value)/100;}
+function randBuffer(seconds,impulse=false){const b=ctx.createBuffer(impulse?2:1,Math.floor(ctx.sampleRate*seconds),ctx.sampleRate);for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(impulse?Math.pow(1-i/d.length,2.7):1);}return b;}
+function initAudio(){
+ if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error("Web Audio unavailable");
+ ctx=new AC();dry=ctx.createGain();master=ctx.createGain();comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=16;comp.ratio.value=8;comp.attack.value=.003;comp.release.value=.15;
+ dry.connect(master);master.connect(comp);comp.connect(ctx.destination);
+ delay=ctx.createDelay(1.2);delay.delayTime.value=.245;const feedback=ctx.createGain();feedback.gain.value=.26;delayWet=ctx.createGain();dry.connect(delay);delay.connect(feedback);feedback.connect(delay);delay.connect(delayWet);delayWet.connect(master);
+ const conv=ctx.createConvolver();conv.buffer=randBuffer(1.8,true);reverbWet=ctx.createGain();dry.connect(conv);conv.connect(reverbWet);reverbWet.connect(master);noise=randBuffer(.7);updateFX();liveVoice=voice();loopVoice=voice();
+}
+function updateFX(){if(!ctx)return;let t=ctx.currentTime;master.gain.setTargetAtTime(param("master")*.62,t,.04);delayWet.gain.setTargetAtTime(param("delay")*.55,t,.04);reverbWet.gain.setTargetAtTime(param("reverb")*.65,t,.04);}
+function sourceTrack(s){activeSources.add(s);s.onended=()=>{activeSources.delete(s);try{s.disconnect();}catch(e){}};return s;}
+function osc(type,f,t,len,amp,endFreq,release=.02){let o=sourceTrack(ctx.createOscillator()),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(20,f),t);if(endFreq)o.frequency.exponentialRampToValueAtTime(Math.max(20,endFreq),t+len*.85);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,amp),t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(dry);o.start(t);o.stop(t+len+release);o.addEventListener("ended",()=>g.disconnect(),{once:true});}
+function burst(t,len,amp,f,type="highpass"){let b=sourceTrack(ctx.createBufferSource()),g=ctx.createGain(),filter=ctx.createBiquadFilter();b.buffer=noise;filter.type=type;filter.frequency.value=f;g.gain.setValueAtTime(Math.max(.0002,amp),t);g.gain.exponentialRampToValueAtTime(.0001,t+len);b.connect(filter);filter.connect(g);g.connect(dry);b.start(t);b.stop(t+len+.01);b.addEventListener("ended",()=>{g.disconnect();filter.disconnect();},{once:true});}
+function drum(kind,v,t,x=.5,y=.5){let a=.25+.75*v;if(kind==="tap"||(kind==="touch"&&y>.5&&x<.5)){osc("sine",150,t,.23,.55*a,43);burst(t,.021,.035*a,1600);}else if(kind==="shake"||(kind==="touch"&&y<=.5&&x>=.5)){burst(t,.085,.20*a,6900);}else if(kind==="spin"||(kind==="touch"&&y>.5&&x>=.5)){for(let i=0;i<3;i++)burst(t+i*.012,.065,.13*a,1450,"bandpass");}else if(kind==="tilt"||(kind==="touch"&&y<=.5&&x<.5)){burst(t,.18,.18*a,1900,"bandpass");osc("triangle",180,t,.11,.14*a,90);}else{osc("sine",200,t,.20,.38*a,75);}}
+function voice(){const o1=ctx.createOscillator(),o2=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain(),mix=ctx.createGain();o1.type="triangle";o2.type="sine";o2.detune.value=-7;mix.gain.value=.40;f.type="lowpass";f.Q.value=1.1;g.gain.value=0;o1.connect(mix);o2.connect(mix);mix.connect(f);f.connect(g);g.connect(dry);o1.start();o2.start();return{a:o1,b:o2,f,g};}
+const scale=[0,3,5,7,10,12,15,17,19,22,24];
+function pitch(x,ambient){return (ambient?55:110)*Math.pow(2,scale[Math.min(scale.length-1,Math.floor(clamp(x)*scale.length))]/12);}
+function setVoice(v,ev,t){if(!v)return;let amb=ev.mode==="ambient",p=pitch(ev.x,amb),level=ev.on?(amb?.10:.17)*(.22+.78*ev.v):0;v.a.frequency.setTargetAtTime(p,t,.025);v.b.frequency.setTargetAtTime(p*(amb?1.5:2),t,.035);v.f.frequency.setTargetAtTime(170+Math.pow(1-ev.y,2)*(amb?2100:5000),t,.045);v.g.gain.setTargetAtTime(level,t,ev.on?(amb?.12:.025):.065);}
+function playSample(ev,t){if(!sample){drum(ev.kind,ev.v,t,ev.x,ev.y);return;}let s=sourceTrack(ctx.createBufferSource()),g=ctx.createGain();s.buffer=sample;s.playbackRate.value=.65+ev.x*1.05;g.gain.value=.22+.48*ev.v;s.connect(g);g.connect(dry);s.start(t);s.addEventListener("ended",()=>g.disconnect(),{once:true});}
+function hitSound(ev,t){if(ev.mode==="sample")playSample(ev,t);else drum(ev.kind,ev.v,t,ev.x,ev.y);}
+function remember(ev){if(!transport||transport.type!=="rec")return;const t=ctx.currentTime-transport.origin;if(t>=0&&t<duration&&phrase.length<4096)phrase.push({...ev,t});}
+let flowAt=0,flowOn=false;
+function flow(on,v=.5,force=false){if(!ctx||!state.enabled)return;if(!["synth","ambient"].includes(state.mode))return;let t=ctx.currentTime;if(!force&&on===flowOn&&t-flowAt<.05)return;flowAt=t;flowOn=on;const ev={type:"voice",mode:state.mode,x:state.x,y:state.y,v:clamp(v),on};setVoice(liveVoice,ev,t);remember(ev);}
+function off(){if(!ctx)return;let t=ctx.currentTime;if(flowOn){const ev={type:"voice",mode:state.mode,x:state.x,y:state.y,v:0,on:false};remember(ev);}flowOn=false;setVoice(liveVoice,{mode:state.mode,x:.5,y:.5,v:0,on:false},t);}
+function trigger(kind,v=.65){if(!ctx||!state.enabled||ctx.state!=="running")return;state.last=kind.toUpperCase();state.hitAt=performance.now();if(["synth","ambient"].includes(state.mode)){flow(true,v,true);return;}const ev={type:"hit",kind,mode:state.mode,x:state.x,y:state.y,v:clamp(v)};hitSound(ev,ctx.currentTime+.005);remember(ev);}
+function stopTransport(){clearInterval(timer);timer=null;transport=null;if(ctx&&loopVoice){setVoice(loopVoice,{mode:"synth",x:.5,y:.5,v:0,on:false},ctx.currentTime);for(const s of [...activeSources]){try{s.stop();}catch(e){}}}$("record").classList.remove("rec");$("play").classList.remove("active");$("beat").textContent="— — — —";}
+function setLoopText(t){$("loopStatus").textContent=t;}
+function startPlayback(origin){if(!phrase.length){stopTransport();setLoopText("EMPTY / 4 BARS");return;}transport={type:"play",origin:origin??ctx.currentTime+.04};loopIndex=0;loopCycle=0;$("record").classList.remove("rec");$("play").classList.add("active");setLoopText("LOOP / "+phrase.length+" EVENTS");}
+function tick(){if(!transport||!ctx)return;const t=ctx.currentTime, elapsed=Math.max(0,t-transport.origin),q=elapsed/(duration/16);$("beat").textContent="BAR "+(Math.floor(q/4)%4+1)+" / "+(Math.floor(q)%4+1);
+ if(transport.type==="rec"&&elapsed>=duration){if(flowOn&&phrase.length)phrase.push({type:"voice",mode:state.mode,x:state.x,y:state.y,v:0,on:false,t:duration-.002});startPlayback(transport.origin+duration);}
+ if(!transport||transport.type!=="play")return;
+ // schedule just ahead; if backgrounded, skip old cycles instead of bursting.
+ let cycle=Math.floor(Math.max(0,t-transport.origin)/duration);if(cycle>loopCycle+1){loopCycle=cycle;loopIndex=0;}
+ let n=0;while(n++<250){let ev=phrase[loopIndex],at=transport.origin+loopCycle*duration+ev.t;if(at>t+.055)break;if(at>=t-.12){if(ev.type==="hit")hitSound(ev,Math.max(t+.003,at));else setVoice(loopVoice,ev,Math.max(t+.003,at));}loopIndex++;if(loopIndex>=phrase.length){loopIndex=0;loopCycle++;}}
+}
+async function audioOnly(){initAudio();if(ctx.state!=="running")await ctx.resume();state.enabled=true;}
+function installSensors(){if(sensorInstalled)return;sensorInstalled=true;window.addEventListener("devicemotion",motion,{passive:true});window.addEventListener("deviceorientation",orientation,{passive:true});}
+async function enable(){try{initAudio();const tasks=[ctx.resume()];for(const k of ["DeviceMotionEvent","DeviceOrientationEvent"]){const C=window[k];if(C&&typeof C.requestPermission==="function"){try{tasks.push(C.requestPermission().catch(()=> "denied"));}catch(e){tasks.push(Promise.resolve("denied"));}}}const res=await Promise.allSettled(tasks);if(ctx.state!=="running")throw Error("Tap again to resume audio");state.enabled=true;state.sensorWanted=true;installSensors();$("start").textContent="02 / RE-ENABLE AUDIO + MOTION";setStatus("AUDIO ON");msg(res.slice(1).some(r=>r.status==="rejected"||r.value==="denied")?"Motion permission denied or partial. Touch still works; allow motion in Safari and retry.":"Audio active. Move the phone gently to confirm sensor data.");trigger("tap",.3);try{if(navigator.wakeLock)wakeLock=await navigator.wakeLock.request("screen");}catch(e){} }catch(e){msg("START ERROR / "+e.message);}}
+$("start").addEventListener("click",enable);
+const angleDiff=(a,b)=>((a-b+540)%360)-180;
+function orientation(e){if(!finite(e.beta)||!finite(e.gamma))return;state.lastSensor=performance.now();state.ori={b:e.beta,g:e.gamma};if(!state.cal)state.cal={...state.ori};if(state.touch)return;const dx=angleDiff(e.gamma,state.cal.g),dy=angleDiff(e.beta,state.cal.b);state.x=clamp(.5+dx/100);state.y=clamp(.5+dy/100);const magnitude=Math.hypot(dx,dy);if(state.filter==="tilt"&&state.enabled&&["drum","sample"].includes(state.mode)&&magnitude>22&&tiltReady){tiltReady=false;trigger("tilt",clamp(magnitude/70));}if(magnitude<12)tiltReady=true;if(["auto","tilt"].includes(state.filter)&&magnitude>6&&!state.touch)flow(true,clamp(magnitude/60));else if(state.filter==="tilt"&&!state.touch)off();}
+let tiltReady=true,gravity=null,lastA=0,lastMotion=0,lastHit=-1000,shakePeaks=[],reversalTime=-1000,lastSpin=-1000,spinReady=true,impulse=null,slow=0;
+const threshold=()=>13-9*param("sensitivity");
+function motion(e){const a=e.acceleration,ag=e.accelerationIncludingGravity,r=e.rotationRate,now=performance.now();let xyz=null;
+ if(a&&[a.x,a.y,a.z].every(finite))xyz=[a.x,a.y,a.z];else if(ag&&[ag.x,ag.y,ag.z].every(finite)){let q=[ag.x,ag.y,ag.z];if(!gravity)gravity=q.slice();gravity=gravity.map((v,i)=>.92*v+.08*q[i]);xyz=q.map((v,i)=>v-gravity[i]);}
+ const hasRot=r&&[r.alpha,r.beta,r.gamma].some(finite);if(!xyz&&!hasRot)return;
+ state.lastSensor=now;let dt=lastMotion?clamp((now-lastMotion)/1000,.008,.12):.02;lastMotion=now;
+ let raw=xyz?Math.hypot(...xyz):0,rot=hasRot?Math.hypot(num(r.alpha),num(r.beta),num(r.gamma)):0;state.acc=.65*state.acc+.35*raw;state.rot=.68*state.rot+.32*rot;slow=.9*slow+.1*raw;
+ let th=threshold(),jerk=(raw-lastA)/dt,prev=lastA;lastA=raw;
+ if(!state.enabled||state.touch)return;
+ let mode=state.filter, allowed=k=>mode==="auto"||mode===k,hit=(k,v,wait=150)=>{if(now-lastHit>=wait&&allowed(k)){lastHit=now;trigger(k,clamp(v,.12,1));return true;}return false;};
+ // Identify a compact acceleration impulse, repeated peaks, and sustained movement.
+ if(prev<th*.65&&raw>=th*.65){shakePeaks.push(now);if(raw>=th||jerk>180)impulse={t:now,peak:raw};}
+ if(impulse){impulse.peak=Math.max(impulse.peak,raw);if(raw<th*.48||now-impulse.t>145){let recent=shakePeaks.filter(v=>now-v<650);if(recent.length>=2&&allowed("shake"))hit("shake",impulse.peak/(th*2.5),105);else if(now-impulse.t<125)hit("tap",impulse.peak/(th*2.5),140);impulse=null;}}
+ shakePeaks=shakePeaks.filter(v=>now-v<650);
+ if(mode==="shake"&&raw>th*.62&&shakePeaks.length>=2)hit("shake",raw/(th*2.5),115);
+ let spinTh=200-105*param("sensitivity");if(rot<spinTh*.50)spinReady=true;if(rot>spinTh&&spinReady&&now-lastSpin>230&&allowed("spin")){spinReady=false;lastSpin=now;hit("spin",rot/330,170);}
+ if(slow>th*.43&&raw>th*.58&&rot<spinTh*.9&&shakePeaks.length<2)hit("swing",raw/(th*2.3),260);
+ if(["synth","ambient"].includes(state.mode)){const v=clamp(Math.max(state.acc/(th*1.5),state.rot/240));let tilt=state.ori&&state.cal?Math.hypot(angleDiff(state.ori.b,state.cal.b),angleDiff(state.ori.g,state.cal.g)):0;
+ let on=mode==="tilt"?tilt>6:mode==="spin"?state.rot>spinTh*.4:mode==="shake"?shakePeaks.length>=2&&raw>th*.35:mode==="tap"?now-state.hitAt<210:mode==="swing"?slow>th*.35:state.acc>th*.24||state.rot>spinTh*.25||tilt>8||now-state.hitAt<170;
+ if(on)flow(true,Math.max(v,clamp(tilt/70)));else off();}
+}
+$("calibrate").addEventListener("click",()=>{if(state.ori){state.cal={...state.ori};state.x=state.y=.5;msg("CALIBRATED / Current phone angle is neutral.");}else{state.cal=null;msg("No orientation yet. Start and allow motion first.");}gravity=null;shakePeaks=[];impulse=null;});
+function selectGroup(id,key,value){for(const b of $(id).querySelectorAll("button")){let yes=b.dataset[key]===value;b.classList.toggle("active",yes);b.setAttribute("aria-pressed",String(yes));}}
+$("modes").addEventListener("click",e=>{let b=e.target.closest("[data-mode]");if(!b)return;off();state.mode=b.dataset.mode;selectGroup("modes","mode",state.mode);if(state.mode==="sample"&&!sample)msg("Load an audio file. Until then SAMPLE uses the built-in drums.");});
+const hints={auto:"AUTO: compact impulse = kick; repeated movement = hat; wrist turn = clap; sweep = tom.",tap:"TAP: use a gentle, short hand pulse or tap the on-screen pad; do not hit the phone.",shake:"SHAKE: repeated small hand movements, not violent shaking.",spin:"SPIN: rotate your wrist, keeping hold of the phone.",tilt:"TILT: calibrate in a neutral pose, then lean beyond the threshold.",swing:"SWING: slow, smooth arm sweeps while holding the phone."};
+$("gestures").addEventListener("click",e=>{let b=e.target.closest("[data-gesture]");if(!b)return;off();state.filter=b.dataset.gesture;selectGroup("gestures","gesture",state.filter);$("hint").textContent=hints[state.filter];shakePeaks=[];impulse=null;});
+for(const id of ["sensitivity","reverb","delay","master"]){$(id).addEventListener("input",()=>{$(id+"Out").value=$(id).value;updateFX();});}
+$("record").addEventListener("click",async()=>{try{await audioOnly();if(transport&&transport.type==="rec"){if(phrase.length){startPlayback(ctx.currentTime+.04);return;}stopTransport();setLoopText("EMPTY / 4 BARS");return;}stopTransport();phrase=[];duration=16*60/Number($("bpm").value);transport={type:"rec",origin:ctx.currentTime};$("record").classList.add("rec");setLoopText("RECORDING / 4 BARS");if(flowOn)flow(true,.5,true);timer=setInterval(tick,25);}catch(e){msg(e.message);}});
+$("play").addEventListener("click",async()=>{try{await audioOnly();if(!phrase.length){setLoopText("EMPTY / RECORD FIRST");return;}stopTransport();startPlayback();timer=setInterval(tick,25);}catch(e){msg(e.message);}});
+$("stop").addEventListener("click",()=>{stopTransport();setLoopText(phrase.length?"STOP / "+phrase.length+" EVENTS":"EMPTY / 4 BARS");});
+$("clear").addEventListener("click",()=>{stopTransport();phrase=[];setLoopText("EMPTY / 4 BARS");});
+$("sampleFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;if(f.size>30*1024*1024){msg("Sample too large / max 30 MB");return;}try{initAudio();sample=await ctx.decodeAudioData(await f.arrayBuffer());$("sampleName").textContent=f.name+" / "+sample.duration.toFixed(1)+"s";off();state.mode="sample";selectGroup("modes","mode",state.mode);msg("SAMPLE READY / Play using motion or touch.");}catch(err){msg("Audio format not supported: "+err.message);}e.target.value="";});
+const canvas=$("pad"),g=canvas.getContext("2d");let activePointer=null,W=0,H=0;
+function touchPos(e){const r=canvas.getBoundingClientRect();state.x=clamp((e.clientX-r.left)/r.width);state.y=clamp((e.clientY-r.top)/r.height);}
+canvas.addEventListener("pointerdown",e=>{if(activePointer!==null)return;activePointer=e.pointerId;canvas.setPointerCapture(e.pointerId);state.touch=true;touchPos(e);audioOnly().then(()=>{if(activePointer===e.pointerId)trigger("touch",.8);}).catch(err=>msg(err.message));});
+canvas.addEventListener("pointermove",e=>{if(e.pointerId!==activePointer)return;touchPos(e);flow(true,.8);});
+function release(e){if(e.pointerId!==activePointer)return;activePointer=null;state.touch=false;off();}
+canvas.addEventListener("pointerup",release);canvas.addEventListener("pointercancel",release);canvas.addEventListener("lostpointercapture",release);
+function draw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=canvas.clientWidth,h=canvas.clientHeight;if(W!==w||H!==h){W=w;H=h;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);g.setTransform(dpr,0,0,dpr,0,0);}g.clearRect(0,0,W,H);const cx=W/2,cy=H/2,r=Math.min(W,H)*.39;g.lineWidth=1;g.strokeStyle="#303b28";for(let i=1;i<=4;i++){g.beginPath();g.arc(cx,cy,r*i/4,0,Math.PI*2);g.stroke();}g.beginPath();g.moveTo(0,cy);g.lineTo(W,cy);g.moveTo(cx,0);g.lineTo(cx,H);g.stroke();
+ let px=12+state.x*(W-24),py=12+state.y*(H-24),flash=Math.max(0,1-(now-state.hitAt)/260);g.strokeStyle="#77982e";g.beginPath();g.ellipse(cx,cy,r,r*.44,Math.atan2(py-cy,px-cx),0,Math.PI*2);g.stroke();g.strokeStyle="#bdff32";g.beginPath();g.moveTo(cx,cy);g.lineTo(px,py);g.stroke();g.fillStyle="rgba(189,255,50,"+(.08+.18*flash)+")";g.beginPath();g.arc(px,py,15+24*flash+Math.min(16,state.acc),0,Math.PI*2);g.fill();g.fillStyle="#bdff32";g.beginPath();g.arc(px,py,5+7*flash,0,Math.PI*2);g.fill();g.fillStyle="#9a9f94";g.font="10px monospace";g.fillText(state.mode.toUpperCase()+" / "+state.filter.toUpperCase(),9,16);g.fillText("XY / TOUCH + IMU",9,H-10);
+ $("acc").textContent=state.acc.toFixed(1);$("rot").textContent=state.rot.toFixed(0);$("xy").textContent=state.x.toFixed(2)+"/"+state.y.toFixed(2);$("last").textContent=state.last;
+ if(state.enabled){let online=now-state.lastSensor<1800&&state.lastSensor>0;setStatus(ctx?.state!=="running"?"AUDIO PAUSED":online?"AUDIO + IMU":"TOUCH / NO IMU");if(!online&&!state.touch){off();state.acc*=.98;state.rot*=.98;}}
+ requestAnimationFrame(draw);}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){off();stopTransport();state.touch=false;activePointer=null;if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null;}if(ctx)ctx.suspend().catch(()=>{});if(state.enabled)msg("Paused in background. Tap ENABLE to resume.");}});
+selectGroup("modes","mode","drum");selectGroup("gestures","gesture","auto");requestAnimationFrame(draw);
+</script></body></html>
